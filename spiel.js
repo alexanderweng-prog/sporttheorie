@@ -463,14 +463,14 @@
     });
   }
 
-  // ---------- Spiel 4: Firewall-Verteidigung (Turmverteidigung) ----------
-  // Viren laufen über eine Datenleitung zu Globis Computer. Türme werden mit Münzen aus
+  // ---------- Spiel 4: Tor-Verteidigung (Turmverteidigung) ----------
+  // Angreifer laufen über einen Weg auf dem Sportplatz zum eigenen Tor. Verteidiger werden mit Münzen aus
   // richtigen Antworten gebaut. Das Spiel besteht aus Bauphase (statisch) und Wellen (animiert).
   const TURM_TYPEN = {
-    firewall: { name: "Firewall", icon: "🧱", preis: 3, reichweite: 1.7, takt: 1.0, schaden: 1.1, farbe: "#ef6c00", text: "Günstig und solide" },
-    scanner: { name: "Virenscanner", icon: "🔍", preis: 5, reichweite: 2.7, takt: 0.55, schaden: 2.6, farbe: "#42a5f5", text: "Grosse Reichweite, starker Schuss" },
-    turbo: { name: "Turbo-Filter", icon: "⚡", preis: 7, reichweite: 1.5, takt: 3.2, schaden: 0.75, farbe: "#fdd835", text: "Schiesst sehr schnell" },
-    hund: { name: "Bläss", icon: "🐕", preis: 4, reichweite: 1.6, takt: 0, schaden: 0, bremse: 0.5, farbe: "#e8b878", text: "Bellt und bremst Viren" }
+    firewall: { name: "Verteidiger", icon: "🛡️", preis: 3, reichweite: 1.7, takt: 1.0, schaden: 1.1, farbe: "#ef6c00", text: "Günstig und solide" },
+    scanner: { name: "Weitwerfer", icon: "🎯", preis: 5, reichweite: 2.7, takt: 0.55, schaden: 2.6, farbe: "#42a5f5", text: "Grosse Reichweite, harter Wurf" },
+    turbo: { name: "Ballmaschine", icon: "⚡", preis: 7, reichweite: 1.5, takt: 3.2, schaden: 0.75, farbe: "#fdd835", text: "Wirft sehr schnell" },
+    hund: { name: "Schiedsrichter", icon: "📣", preis: 4, reichweite: 1.6, takt: 0, schaden: 0, bremse: 0.5, farbe: "#f5f5f5", text: "Pfeift und bremst Angreifer" }
   };
   const TURM_STUFEN = {
     leicht: { leben: 15, start: 10, hp: 0.7, tempo: 0.85, anzahl: 0.8, bonus: 3 },
@@ -478,12 +478,13 @@
     schwer: { leben: 8, start: 9, hp: 1.25, tempo: 1.12, anzahl: 1.15, bonus: 1 }
   };
   const GEGNER = {
+    // virus = Angreifer, wurm = Sprinter, trojaner = Kraftpaket, boss = Star-Stürmer
     virus: { hp: 3, v: 1.1, r: 0.27, schaden: 1, farbe: "#e53935" },
-    wurm: { hp: 2, v: 1.9, r: 0.21, schaden: 1, farbe: "#43a047" },
+    wurm: { hp: 2, v: 1.9, r: 0.21, schaden: 1, farbe: "#fb8c00" },
     trojaner: { hp: 9, v: 0.72, r: 0.34, schaden: 2, farbe: "#8e24aa" },
-    boss: { hp: 32, v: 0.55, r: 0.44, schaden: 5, farbe: "#b71c1c" }
+    boss: { hp: 32, v: 0.55, r: 0.44, schaden: 5, farbe: "#111827" }
   };
-  // Wege als Wegpunkte (Zellmitten); der erste Punkt liegt ausserhalb des Feldes, der letzte ist Globis Computer
+  // Wege als Wegpunkte (Zellmitten); der erste Punkt liegt ausserhalb des Feldes, der letzte ist das Tor
   const TURM_KARTEN = {
     quer: { sp: 12, ze: 7, weg: [[-1, 1], [3, 1], [3, 5], [7, 5], [7, 1], [10, 1], [10, 4], [11, 4]] },
     hoch: { sp: 7, ze: 10, weg: [[1, -1], [1, 2], [5, 2], [5, 5], [1, 5], [1, 8], [5, 8], [5, 9]] }
@@ -530,6 +531,23 @@
       liste.push({ art, hp, max: hp, v: g.v * st.tempo, r: g.r, schaden: g.schaden, farbe: g.farbe, start: i * 0.75, dist: 0, aktiv: false, weg: false, dreh: Math.random() * 6 });
     }
     return liste;
+  }
+
+  // Angreifer von oben: Trikot (Kreis) mit Rückennummer und Ball am Fuss
+  function zeichneSpieler(ctx, x, y, r, drehung, farbe, art) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(r * 0.15, r * 0.25, r, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = farbe; ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(r * 1.0)}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(art === "boss" ? "★" : art === "wurm" ? "7" : art === "trojaner" ? "4" : "9", 0, r * 0.06);
+    // Ball dreht sich um den Spieler
+    const bx = Math.cos(drehung * 2) * r * 1.15, by = Math.sin(drehung * 2) * r * 1.15, br = Math.max(2.5, r * 0.32);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#222"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(bx, by, br * 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
   // Gemeinsamer Aufbau von Spielfeld und Zeichnen für Bau- und Wellenphase
@@ -579,27 +597,32 @@
       const T = TURM_TYPEN[t.typ];
       const x = px(t.sp), y = py(t.ze), r = zelle * 0.42;
       ctx.save(); ctx.translate(x, y);
-      ctx.fillStyle = "#26324a"; ctx.fillRect(-r, -r, r * 2, r * 2);
+      ctx.fillStyle = "#1e3a5f"; ctx.fillRect(-r, -r, r * 2, r * 2);
       ctx.strokeStyle = T.farbe; ctx.lineWidth = 2; ctx.strokeRect(-r, -r, r * 2, r * 2);
-      if (t.typ === "hund" && hund) {
-        const hh = r * 1.7, hb = hh * hund.naturalWidth / hund.naturalHeight;
-        ctx.drawImage(hund, -hb / 2, -hh / 2, hb, hh);
-      } else if (t.typ === "firewall") {
-        ctx.fillStyle = T.farbe;
-        const bw = r * 0.62, bh = r * 0.34;
-        for (let row = 0; row < 3; row++) for (let c = -1; c <= 1; c++) {
-          const off = row % 2 ? bw / 2 : 0;
-          const bx = c * (bw + 2) - bw / 2 + off, by = -r * 0.62 + row * (bh + 2);
-          if (bx > -r && bx + bw < r + 1) ctx.fillRect(bx, by, bw, bh);
-        }
-      } else if (t.typ === "scanner") {
-        ctx.strokeStyle = T.farbe; ctx.lineWidth = Math.max(2, r * 0.18);
-        ctx.beginPath(); ctx.arc(-r * 0.12, -r * 0.12, r * 0.42, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(r * 0.18, r * 0.18); ctx.lineTo(r * 0.62, r * 0.62); ctx.stroke();
-      } else if (t.typ === "turbo") {
+      if (t.typ === "firewall") {
+        // Schild
         ctx.fillStyle = T.farbe; ctx.beginPath();
-        ctx.moveTo(r * 0.15, -r * 0.75); ctx.lineTo(-r * 0.45, r * 0.08); ctx.lineTo(-r * 0.02, r * 0.08);
-        ctx.lineTo(-r * 0.2, r * 0.75); ctx.lineTo(r * 0.45, -r * 0.1); ctx.lineTo(r * 0.02, -r * 0.1); ctx.closePath(); ctx.fill();
+        ctx.moveTo(0, -r * 0.72); ctx.lineTo(r * 0.6, -r * 0.45); ctx.lineTo(r * 0.5, r * 0.2);
+        ctx.quadraticCurveTo(r * 0.3, r * 0.6, 0, r * 0.78); ctx.quadraticCurveTo(-r * 0.3, r * 0.6, -r * 0.5, r * 0.2);
+        ctx.lineTo(-r * 0.6, -r * 0.45); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillRect(-r * 0.08, -r * 0.5, r * 0.16, r * 1.05); ctx.fillRect(-r * 0.4, -r * 0.12, r * 0.8, r * 0.16);
+      } else if (t.typ === "scanner") {
+        // Zielscheibe
+        for (const [rr, c] of [[0.66, T.farbe], [0.44, "#fff"], [0.22, T.farbe]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r * rr, 0, Math.PI * 2); ctx.fill(); }
+      } else if (t.typ === "turbo") {
+        // Ballmaschine: Kasten mit Ball
+        ctx.fillStyle = T.farbe; ctx.fillRect(-r * 0.6, -r * 0.15, r * 1.2, r * 0.7);
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#222"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, -r * 0.35, r * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(0, -r * 0.35, r * 0.13, 0, Math.PI * 2); ctx.fill();
+      } else if (t.typ === "hund") {
+        // Schiedsrichter: schwarz-weisses Trikot mit Pfeife
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.clip(); ctx.fillStyle = "#111";
+        for (let i = -3; i <= 3; i += 2) ctx.fillRect(i * r * 0.18, -r, r * 0.18, r * 2);
+        ctx.restore();
+        ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#f5b83d"; ctx.fillRect(r * 0.3, -r * 0.75, r * 0.45, r * 0.25);
       } else { ctx.fillStyle = T.farbe; ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2); ctx.fill(); }
       // Ausbaustufe als Punkte
       ctx.fillStyle = "#fff";
@@ -609,25 +632,27 @@
     }
 
     function zeichneFeld({ gegner = [], schuesse = [], auswahl = null, vorschau = null, hundZeit = 0, text = "" }) {
-      ctx.fillStyle = "#16301f"; ctx.fillRect(0, 0, B, H);
-      // Raster
+      ctx.fillStyle = "#2e7d32"; ctx.fillRect(0, 0, B, H);
+      // Rasen in Streifen
       for (let y = 0; y < karte.ze; y++) for (let x = 0; x < karte.sp; x++) {
         if (wege.has(x + "," + y)) continue;
-        ctx.fillStyle = (x + y) % 2 ? "#1d3b27" : "#1a3524";
+        ctx.fillStyle = x % 2 ? "#3a8f3e" : "#33833a";
         ctx.fillRect(x * zelle, oben + y * zelle, zelle, zelle);
       }
-      // Datenleitung
+      // Laufweg der Angreifer (Tartanbahn mit Mittellinie)
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.strokeStyle = "#0e1a33"; ctx.lineWidth = zelle * 0.86;
+      ctx.strokeStyle = "#c0603a"; ctx.lineWidth = zelle * 0.86;
       ctx.beginPath(); karte.weg.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))); ctx.stroke();
-      ctx.strokeStyle = "rgba(100, 160, 255, .35)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = "rgba(255, 255, 255, .55)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
       ctx.beginPath(); karte.weg.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y))); ctx.stroke();
       ctx.setLineDash([]);
-      // Ziel: Globis Computer
-      const zx = px(ziel[0]), zy = py(ziel[1]), m = zelle * 0.4;
-      ctx.fillStyle = "#c9d3e3"; ctx.fillRect(zx - m, zy - m * 0.8, m * 2, m * 1.3);
-      ctx.fillStyle = "#1f5fd1"; ctx.fillRect(zx - m + 3, zy - m * 0.8 + 3, m * 2 - 6, m * 1.3 - 6);
-      ctx.fillStyle = "#c9d3e3"; ctx.fillRect(zx - m * 0.2, zy + m * 0.5, m * 0.4, m * 0.35);
+      // Ziel: das eigene Tor (Pfosten, Latte und Netz)
+      const zx = px(ziel[0]), zy = py(ziel[1]), m = zelle * 0.45;
+      ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fillRect(zx - m, zy - m * 0.7, m * 2, m * 1.4);
+      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) { const xx = zx - m + i * m / 3; ctx.beginPath(); ctx.moveTo(xx, zy - m * 0.7); ctx.lineTo(xx, zy + m * 0.7); ctx.stroke(); }
+      for (let i = 1; i < 4; i++) { const yy = zy - m * 0.7 + i * m * 0.35; ctx.beginPath(); ctx.moveTo(zx - m, yy); ctx.lineTo(zx + m, yy); ctx.stroke(); }
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(3, zelle * 0.1); ctx.strokeRect(zx - m, zy - m * 0.7, m * 2, m * 1.4);
       if (figur) {
         const fh = zelle * 0.95, fb = fh * figur.naturalWidth / figur.naturalHeight;
         const gx = ziel[0] > 0 ? zx - zelle * 0.75 : zx + zelle * 0.75;
@@ -640,10 +665,10 @@
       };
       if (auswahl) ring(auswahl);
       if (vorschau) ring(vorschau);
-      // Bläss bellt: pulsierender Ring
+      // Schiedsrichter pfeift: pulsierender Ring
       for (const t of spiel.tuerme) if (t.typ === "hund" && hundZeit) {
         const rr = turmWert(t, "reichweite") * zelle * (0.6 + 0.4 * ((hundZeit * 1.5) % 1));
-        ctx.strokeStyle = `rgba(232, 184, 120, ${0.5 - 0.4 * ((hundZeit * 1.5) % 1)})`; ctx.lineWidth = 3;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 - 0.4 * ((hundZeit * 1.5) % 1)})`; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(px(t.sp), py(t.ze), rr, 0, Math.PI * 2); ctx.stroke();
       }
       for (const t of spiel.tuerme) zeichneTurm(t, t.blitz > 0);
@@ -651,9 +676,9 @@
       for (const g of gegner) {
         if (!g.aktiv || g.weg) continue;
         const p = position(g.dist), x = px(p.x), y = py(p.y), r = g.r * zelle;
-        zeichneVirus(ctx, x, y, r, g.dreh, g.farbe);
+        zeichneSpieler(ctx, x, y, r, g.dreh, g.farbe, g.art);
         ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(x - r, y - r - 9, r * 2, 4);
-        ctx.fillStyle = g.gebremst ? "#e8b878" : "#81c784"; ctx.fillRect(x - r, y - r - 9, r * 2 * Math.max(0, g.hp / g.max), 4);
+        ctx.fillStyle = g.gebremst ? "#f5f5f5" : "#ffd54f"; ctx.fillRect(x - r, y - r - 9, r * 2 * Math.max(0, g.hp / g.max), 4);
       }
       for (const s of schuesse) {
         ctx.strokeStyle = s.farbe; ctx.globalAlpha = Math.min(1, s.t * 10); ctx.lineWidth = 3;
@@ -667,7 +692,7 @@
       ctx.textAlign = "left"; ctx.fillStyle = "#90caf9"; ctx.fillText(`Welle ${spiel.welle}`, 8, 18);
       ctx.textAlign = "center"; ctx.fillStyle = "#ff8a80"; ctx.fillText(`♥ ${Math.max(0, spiel.leben)}`, B * (schmal ? 0.47 : 0.5), 18);
       ctx.textAlign = "right"; ctx.fillStyle = "#f5b83d";
-      ctx.fillText(text ? (schmal ? text.replace("Viren: ", "🦠 ") : text) : (schmal ? `🪙 ${spiel.muenzen}` : `Münzen: ${spiel.muenzen}`), B - 8, 18);
+      ctx.fillText(text ? (schmal ? text.replace("Angreifer: ", "🏃 ") : text) : (schmal ? `🪙 ${spiel.muenzen}` : `Münzen: ${spiel.muenzen}`), B - 8, 18);
     }
 
     const zelleBei = (ev) => {
@@ -721,7 +746,7 @@
       };
       function update(dt) {
         zeit += dt;
-        // Bremse durch Bläss
+        // Bremse durch den Schiedsrichter
         for (const g of gegner) g.gebremst = false;
         for (const t of spiel.tuerme) if (t.typ === "hund") {
           const rw = turmWert(t, "reichweite");
@@ -765,7 +790,7 @@
         const faktor = tempo();
         for (let i = 0; i < faktor; i++) update(dt);
         const rest = gegner.filter(g => !g.weg).length;
-        f.zeichneFeld({ gegner, schuesse, hundZeit: zeit, text: `Viren: ${rest}` });
+        f.zeichneFeld({ gegner, schuesse, hundZeit: zeit, text: `Angreifer: ${rest}` });
         if (spiel.leben <= 0 || rest === 0) { aktiv && aktiv.beenden(false); return; }
         rafId = requestAnimationFrame(schleife);
       }
