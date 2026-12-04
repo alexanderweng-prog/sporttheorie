@@ -48,6 +48,7 @@ window.LERNINHALT = {
       "flug",
       "faenger",
       "jagd",
+      "turm",
       "sortieren",
       "stadt"
     ]

@@ -25,7 +25,7 @@ Funktionen:
   - 🦠 **Keim-Jagd** (Reaktion): Keime auf den Feldern antippen, Bälle nicht
   - 🗂️ **Sortier-Rennen** (Lernspiel): Begriffe in die richtige Kiste sortieren (z. B. «Welche Sportart?», «PEACE oder LOVE?»)
   - 🏗️ **Sportstadt** (ruhig, ohne Zeitdruck): jede richtige Antwort = 1 Münze, damit Sportanlagen bauen
-  - 🏰 Die **Firewall-Verteidigung** aus der MuI-App ist noch im Code, aber standardmässig ausgeschaltet, weil sie das Thema Informatik hat. Im Editor unter «Allgemein» lässt sie sich wieder einschalten.
+  - 🏰 **Firewall-Verteidigung** (Strategie): Türme bauen und den Computer vor Viren-Wellen schützen (Thema noch aus der MuI-App)
 
 Der Lernfortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
