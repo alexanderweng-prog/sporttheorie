@@ -25,7 +25,9 @@ Funktionen:
   - 🦠 **Keim-Jagd** (Reaktion): Keime auf den Feldern antippen, Bälle nicht
   - 🗂️ **Sortier-Rennen** (Lernspiel): Begriffe in die richtige Kiste sortieren (z. B. «Welche Sportart?», «PEACE oder LOVE?»)
   - 🏗️ **Sportstadt** (ruhig, ohne Zeitdruck): jede richtige Antwort = 1 Münze, damit Sportanlagen bauen
-  - 🏰 **Firewall-Verteidigung** (Strategie): Türme bauen und den Computer vor Viren-Wellen schützen (Thema noch aus der MuI-App)
+  - 🥅 **Tor-Verteidigung** (Strategie): Angreifer laufen über die Bahn zu deinem Tor. Jede richtige Antwort bringt 2 Münzen für Verteidiger
+    (🛡️ Verteidiger, 🎯 Weitwerfer, ⚡ Ballmaschine, 📣 Schiedsrichter bremst). Ab Welle 2 kommen Sprinter, ab Welle 3 Kraftpakete,
+    alle 5 Wellen ein Star-Stürmer. Rekord = abgewehrte Wellen pro Stufe.
 
 Der Lernfortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 

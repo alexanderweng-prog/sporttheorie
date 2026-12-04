@@ -13,7 +13,7 @@
 
   const klon = (o) => JSON.parse(JSON.stringify(o));
   const SPIEL_IDS = ["flug", "faenger", "jagd", "turm", "sortieren", "stadt"];
-  const SPIEL_NAMEN = { flug: "🚀 Ball-Flug (Geschicklichkeit)", faenger: "⭐ Fairplay-Fänger (Geschicklichkeit)", jagd: "🦠 Keim-Jagd (Reaktion)", turm: "🏰 Firewall-Verteidigung (Strategie, Thema Informatik)", sortieren: "🗂️ Sortier-Rennen (Lernspiel, braucht Sortieraufgaben)", stadt: "🏗️ Sportstadt (ruhig, ohne Zeitdruck)" };
+  const SPIEL_NAMEN = { flug: "🚀 Ball-Flug (Geschicklichkeit)", faenger: "⭐ Fairplay-Fänger (Geschicklichkeit)", jagd: "🦠 Keim-Jagd (Reaktion)", turm: "🥅 Tor-Verteidigung (Strategie)", sortieren: "🗂️ Sortier-Rennen (Lernspiel, braucht Sortieraufgaben)", stadt: "🏗️ Sportstadt (ruhig, ohne Zeitdruck)" };
   const neueId = () => "k" + Math.random().toString(36).slice(2, 8);
 
   function normalisieren(m) {

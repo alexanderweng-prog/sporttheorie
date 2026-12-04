@@ -363,7 +363,7 @@
     flug: { name: "Ball-Flug", icon: "🚀", art: "Geschicklichkeit", einheit: "Bälle", text: "Gedrückt halten zum Steigen. Bälle sammeln, Keimen ausweichen." },
     faenger: { name: "Fairplay-Fänger", icon: "⭐", art: "Geschicklichkeit", einheit: "Sterne", text: "Fairplay-Sterne fangen, roten Karten ausweichen." },
     jagd: { name: "Keim-Jagd", icon: "🦠", art: "Reaktion", einheit: "Keime", text: "Keime schnell antippen, Bälle in Ruhe lassen." },
-    turm: { name: "Firewall-Verteidigung", icon: "🏰", art: "Strategie", einheit: "Wellen", text: "Baue Abwehr-Türme und schütze den Computer vor Viren-Wellen." },
+    turm: { name: "Tor-Verteidigung", icon: "🥅", art: "Strategie", einheit: "Wellen", text: "Stelle Verteidiger auf und schütze dein Tor vor den Angriffswellen." },
     sortieren: { name: "Sortier-Rennen", icon: "🗂️", art: "Lernspiel – ohne Fragen dazwischen", einheit: "% richtig", text: "Begriffe fallen herunter: Sortiere sie schnell in die richtige Kiste." },
     stadt: { name: "Sportstadt", icon: "🏗️", art: "Ruhig, ohne Zeitdruck", einheit: "Münzen", text: "Mit verdienten Münzen eine eigene Sportstadt bauen. Sie bleibt gespeichert." }
   };
@@ -391,9 +391,9 @@
       schwer: "Sehr schnell, 3 Leben."
     },
     turm: {
-      leicht: "Mehr Leben und Startmünzen, schwächere Viren.",
-      mittel: "Ausgeglichen: Plane deine Türme gut.",
-      schwer: "Wenig Leben, zähe und schnelle Viren."
+      leicht: "Mehr Leben und Startmünzen, schwächere Angreifer.",
+      mittel: "Ausgeglichen: Stelle deine Verteidiger gut auf.",
+      schwer: "Wenig Leben, starke und schnelle Angreifer."
     },
     jagd: {
       leicht: "Keime bleiben länger sichtbar, nur selten ein Ball.",
@@ -477,7 +477,7 @@
     const istTurm = id === "turm";
     const TD = window.LernSpiel.turm;
     const MUENZEN_PRO_ANTWORT = 2;
-    let td = null; // Zustand der Firewall-Verteidigung
+    let td = null; // Zustand der Tor-Verteidigung
     let warteschlange = mischen(pool);
     const sitzung = { energie: 0, richtig: 0, beantwortet: 0, punkte: 0, runden: 0 };
     const hatStufen = MIT_STUFEN.includes(id);
@@ -628,16 +628,16 @@
     }
     function stadtNeu() { const y = window.scrollY; sitzung.runden--; stadt(); window.scrollTo(0, y); }
 
-    // Firewall-Verteidigung: Bauphase
+    // Tor-Verteidigung: Bauphase
     let gewaehltTyp = null, gewaehlterTurm = null, tempo = 1;
-    const turmName = (k) => k === "hund" ? (begl.name || "Bläss") : TD.TYPEN[k].name;
+    const turmName = (k) => TD.TYPEN[k].name;
     function verteidigungNeu(text) { const y = window.scrollY; verteidigung(text); window.scrollTo(0, y); }
     function verteidigung(text) {
       const buehne = h("div", { class: "spiel-buehne" });
       const n = cfg.fragenProRunde, bereit = sitzung.energie >= n;
       const meldung = h("p", { class: "muted", role: "status" }, text ||
         (gewaehltTyp ? `Tippe auf ein freies grünes Feld, um «${turmName(gewaehltTyp)}» zu bauen.` :
-          gewaehlterTurm ? "" : "Wähle unten einen Turm und tippe auf ein freies grünes Feld. Tippe auf einen Turm, um ihn zu verbessern."));
+          gewaehlterTurm ? "" : "Wähle unten einen Verteidiger und tippe auf ein freies grünes Feld. Tippe auf einen Verteidiger, um ihn zu verbessern."));
       let info = null;
       if (gewaehlterTurm) {
         const t = gewaehlterTurm, up = TD.upgradePreis(t), wert = TD.verkaufWert(t);
@@ -653,7 +653,7 @@
             } }, `Verkaufen (+🪙 ${wert})`),
             h("button", { class: "btn btn-ghost", type: "button", onclick: () => { gewaehlterTurm = null; verteidigungNeu(); } }, "Schliessen")));
       }
-      const shop = h("div", { class: "stadt-shop turm-shop", role: "group", "aria-label": "Turm wählen" },
+      const shop = h("div", { class: "stadt-shop turm-shop", role: "group", "aria-label": "Verteidiger wählen" },
         Object.entries(TD.TYPEN).map(([k, v]) => h("button", {
           type: "button", class: "stadt-gebaeude" + (gewaehltTyp === k ? " aktiv" : ""), disabled: td.muenzen < v.preis,
           "aria-pressed": String(gewaehltTyp === k),
@@ -666,7 +666,7 @@
         }, h("span", { class: "stadt-icon", "aria-hidden": "true" }, v.icon), h("span", {}, turmName(k)),
           h("span", { class: "stadt-preis" }, `🪙 ${v.preis}`), h("span", { class: "turm-text" }, v.text))));
       zeige(h("div", { class: "stack" },
-        kopf(`🏰 Firewall-Verteidigung · Stufe ${STUFEN[stufe].name}`),
+        kopf(`🥅 Tor-Verteidigung · Stufe ${STUFEN[stufe].name}`),
         h("div", { class: "row between" }, h("strong", {}, `🪙 ${td.muenzen} Münzen`), h("span", { class: "muted" }, `♥ ${Math.max(0, td.leben)} · nächste: Welle ${td.welle}`)),
         buehne, meldung, info, shop,
         h("div", { class: "row" },
@@ -690,13 +690,13 @@
             const gebaut = turmName(gewaehltTyp);
             if (td.muenzen < v.preis) gewaehltTyp = null;
             verteidigungNeu(`«${gebaut}» gebaut.`);
-          } else if (gewaehltTyp && !frei) verteidigungNeu("Hier kann man nicht bauen. Wähle ein freies grünes Feld neben der Datenleitung.");
+          } else if (gewaehltTyp && !frei) verteidigungNeu("Hier kann man nicht bauen. Wähle ein freies grünes Feld neben der Laufbahn.");
           else if (gewaehlterTurm) { gewaehlterTurm = null; verteidigungNeu(); }
         }
       });
     }
 
-    // Firewall-Verteidigung: Welle
+    // Tor-Verteidigung: Welle
     function welleStarten() {
       sitzung.energie = 0; gewaehltTyp = null; gewaehlterTurm = null;
       const buehne = h("div", { class: "spiel-buehne" });
@@ -705,7 +705,7 @@
       } }, tempo === 1 ? "⏩ Schneller" : "▶️ Normales Tempo");
       zeige(h("div", { class: "stack" },
         kopf(`🌊 Welle ${td.welle} läuft …`), buehne,
-        h("div", { class: "row between" }, h("span", { class: "muted" }, "Die Türme schiessen automatisch."), tempoBtn)));
+        h("div", { class: "row between" }, h("span", { class: "muted" }, "Die Verteidiger greifen automatisch an."), tempoBtn)));
       TD.welle(buehne, td, { bild: figurQuelle(), begleiter: hundQuelle(), tempo: () => tempo }).then(res => {
         if (res.abgebrochen) return;
         const st = spielStand(rekordId());
@@ -718,15 +718,15 @@
           sichern();
           zeige(h("div", { class: "stack" },
             sprechblase(`${neuerRekord ? "Neuer Rekord! " : ""}Welle ${geschafft} abgewehrt! ` +
-              (res.verloren ? `${res.verloren} ${res.verloren === 1 ? "Leben" : "Leben"} verloren. ` : "Kein einziger Virus ist durchgekommen! ") +
+              (res.verloren ? `${res.verloren} ${res.verloren === 1 ? "Leben" : "Leben"} verloren. ` : "Kein einziger Angreifer ist durchgekommen! ") +
               `+${bonus} Bonus-Münzen.`, { hopp: true }),
             h("article", { class: "card resultat" },
               h("p", { class: "muted" }, `Stufe ${STUFEN[stufe].name}`),
-              h("div", { class: "note-gross" }, `🏰 ${geschafft}`),
+              h("div", { class: "note-gross" }, `🥅 ${geschafft}`),
               h("p", {}, `${geschafft === 1 ? "Welle" : "Wellen"} abgewehrt · ♥ ${td.leben} · 🪙 ${td.muenzen} · Rekord: ${st.rekord}`)),
             h("div", { class: "row" },
               h("button", { class: "btn btn-primary", type: "button", onclick: frage }, "Weiter Fragen beantworten"),
-              h("button", { class: "btn", type: "button", onclick: () => verteidigung() }, "Türme ansehen"),
+              h("button", { class: "btn", type: "button", onclick: () => verteidigung() }, "Verteidiger ansehen"),
               h("button", { class: "btn", type: "button", onclick: sitzungEnde }, "Spiel beenden"))));
         } else {
           const geschafft = td.welle - 1;
@@ -734,10 +734,10 @@
           st.rekord = Math.max(st.rekord, geschafft); st.runden++; sichern();
           sitzung.punkte = geschafft;
           zeige(h("div", { class: "stack" },
-            sprechblase(`Oh nein, die Viren haben den Computer erreicht! ${geschafft ? `Du hast ${geschafft} ${geschafft === 1 ? "Welle" : "Wellen"} abgewehrt.` : ""}${neuerRekord ? " Das ist ein neuer Rekord!" : ""}`, { hopp: false }),
+            sprechblase(`Oh nein, die Angreifer haben zu viele Tore geschossen! ${geschafft ? `Du hast ${geschafft} ${geschafft === 1 ? "Welle" : "Wellen"} abgewehrt.` : ""}${neuerRekord ? " Das ist ein neuer Rekord!" : ""}`, { hopp: false }),
             h("article", { class: "card resultat" },
               h("p", { class: "muted" }, `Spiel vorbei · Stufe ${STUFEN[stufe].name}`),
-              h("div", { class: "note-gross" }, `🏰 ${geschafft}`),
+              h("div", { class: "note-gross" }, `🥅 ${geschafft}`),
               h("p", {}, `Rekord: ${st.rekord} ${st.rekord === 1 ? "Welle" : "Wellen"}`)),
             h("div", { class: "row" },
               h("button", { class: "btn btn-primary", type: "button", onclick: () => stufenWahl(neuesTurmSpiel) }, "Neues Spiel"),
