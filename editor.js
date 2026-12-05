@@ -39,7 +39,7 @@
     const id = neueId();
     return normalisieren({
       titel: "Neues Thema", fach: (M && M.fach) || "Sport", stufe: (M && M.stufe) || "",
-      maskottchen: M ? klon(M.maskottchen) : { name: "Coach" },
+      maskottchen: M ? klon(M.maskottchen) : { name: "Trainer Weng" },
       kapitel: [{ id, titel: "Kapitel 1", icon: "📘", karten: [{ titel: "", text: "", merksatz: "" }] }],
       uebungen: [],
       probetest: { titel: "Probetest", minuten: 15, hinweis: "", fragen: [] }

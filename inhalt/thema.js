@@ -16,9 +16,9 @@ window.LERNINHALT = {
   "fach": "Sport",
   "stufe": "7. Klasse",
   "maskottchen": {
-    "name": "Coach",
+    "name": "Trainer Weng",
     "bild": "bilder/maskottchen.png",
-    "begruessung": "Hoi! Ich bin dein Coach für die Sporttheorie. Lies die Lernkarten, übe die Fragen und mach den Probetest. Zwischendurch gibt es eine Spielrunde.",
+    "begruessung": "Hoi! Ich bin Trainer Weng. Ich mache dich fit für die Sporttheorie. Lies die Lernkarten, übe die Fragen und mach den Probetest. Zwischendurch gibt es eine Spielrunde.",
     "lob": [
       "Treffer!",
       "Genau so!",
