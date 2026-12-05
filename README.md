@@ -1,7 +1,7 @@
 # Sporttheorie – Lernapp mit Maskottchen
 
 Lernapp für die Sporttheorie (7. Klasse). Aufgebaut nach dem gleichen Prinzip wie die MuI-Lernapp mit Globi
-(Repo «Klasse-Wartmann»), mit eigenen Inhalten, eigenem Maskottchen («Coach») und Spielen mit Sport-Thema.
+(Repo «Klasse-Wartmann»), mit eigenen Inhalten, eigenem Maskottchen («Trainer Weng») und Spielen mit Sport-Thema.
 
 Inhalt: 20 Kapitel aus der bisherigen Sporttheorie (Aufwärmen, Herz und Puls, Muskeln, motorische Fähigkeiten,
 Ernährung, Erste Hilfe, Dehnen, Skelett, Verletzt dabei, Schlaf, Volleyball, Fussball, Basketball, Leichtathletik,
@@ -28,6 +28,12 @@ Funktionen:
   - 🥅 **Tor-Verteidigung** (Strategie): Angreifer laufen über die Bahn zu deinem Tor. Jede richtige Antwort bringt 2 Münzen für Verteidiger
     (🛡️ Verteidiger, 🎯 Weitwerfer, ⚡ Ballmaschine, 📣 Schiedsrichter bremst). Ab Welle 2 kommen Sprinter, ab Welle 3 Kraftpakete,
     alle 5 Wellen ein Star-Stürmer. Rekord = abgewehrte Wellen pro Stufe.
+
+Jedes Spiel hat eine eigene Figur, die in der Spielauswahl, in den Sprechblasen während des Spiels und
+(bei Ball-Flug, Fairplay-Fänger und Tor-Verteidigung) im Spielfeld erscheint: Flügi (fliegender Volleyball),
+Pfiffi (Schiedsrichterin), Sani (Sanitäter), Goali (Torhüter), Sorti (Sporttasche), Bruno (Platzwart).
+Die Bilder liegen in `bilder/spiel-*.svg`. Eigene Figuren: im Material unter `spiel.figuren`, z. B.
+`"figuren": { "flug": { "name": "Flügi", "bild": "bilder/spiel-flug.svg" } }`.
 
 Der Lernfortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 

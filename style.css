@@ -402,3 +402,6 @@ dialog::backdrop { background: rgba(10, 15, 30, .5); }
 }
 .links-box .link-titel { font-weight: 600; overflow-wrap: anywhere; }
 .links-box small { grid-column: 2; color: var(--muted); }
+
+/* Eigene Figur pro Spiel in der Spielauswahl */
+.spiel-wahl-figur { width: 64px; height: 64px; object-fit: contain; }

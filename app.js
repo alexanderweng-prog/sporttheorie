@@ -36,10 +36,11 @@
       <path d="M30 30 L60 16 L90 30 L60 44 Z" fill="#1f5fd1"/>
       <path d="M86 32 L86 46" stroke="#1f5fd1" stroke-width="3"/><circle cx="86" cy="48" r="3" fill="#1f5fd1"/>
     </svg>`;
-  function figur() {
+  function figur(eigene) {
     const box = h("div", { class: "maskottchen-figur" });
-    if (masko.bild) {
-      const img = h("img", { src: masko.bild, alt: masko.name || "Maskottchen" });
+    const bild = eigene ? eigene.bild : masko.bild, name = eigene ? eigene.name : masko.name;
+    if (bild) {
+      const img = h("img", { src: bild, alt: name || "Maskottchen" });
       img.addEventListener("error", () => { box.innerHTML = PLATZHALTER_SVG; }, { once: true });
       box.append(img);
     } else box.innerHTML = PLATZHALTER_SVG;
@@ -82,12 +83,13 @@
     return box;
   }
 
-  function sprechblase(text, { klein = false, hopp = false } = {}) {
-    const f = figur();
+  // eigene: { name, bild } einer Spielfigur statt des Maskottchens
+  function sprechblase(text, { klein = false, hopp = false, eigene = null } = {}) {
+    const f = figur(eigene);
     if (hopp) f.classList.add("hopp");
-    const figuren = begleiterAn ? h("div", { class: "figuren" }, f, hundFigur(hopp)) : f;
+    const figuren = begleiterAn && !eigene ? h("div", { class: "figuren" }, f, hundFigur(hopp)) : f;
     return h("div", { class: "maskottchen" + (klein ? " klein" : ""), "aria-live": "polite" },
-      figuren, h("div", { class: "blase" }, h("strong", {}, masko.name || "Tipp"), text));
+      figuren, h("div", { class: "blase" }, h("strong", {}, (eigene ? eigene.name : masko.name) || "Tipp"), text));
   }
 
   // ---------- Startseite ----------
@@ -367,6 +369,20 @@
     sortieren: { name: "Sortier-Rennen", icon: "🗂️", art: "Lernspiel – ohne Fragen dazwischen", einheit: "% richtig", text: "Begriffe fallen herunter: Sortiere sie schnell in die richtige Kiste." },
     stadt: { name: "Sportstadt", icon: "🏗️", art: "Ruhig, ohne Zeitdruck", einheit: "Münzen", text: "Mit verdienten Münzen eine eigene Sportstadt bauen. Sie bleibt gespeichert." }
   };
+  // Jedes Spiel hat eine eigene Figur. Überschreibbar im Material unter spiel.figuren: { flug: { name, bild }, ... }
+  const SPIEL_FIGUREN = {
+    flug: { name: "Flügi", bild: "bilder/spiel-flug.svg", text: "der fliegende Volleyball" },
+    faenger: { name: "Pfiffi", bild: "bilder/spiel-faenger.svg", text: "die Schiedsrichterin" },
+    jagd: { name: "Sani", bild: "bilder/spiel-jagd.svg", text: "der Sanitäter mit Seifenschaum" },
+    turm: { name: "Goali", bild: "bilder/spiel-turm.svg", text: "der Torhüter" },
+    sortieren: { name: "Sorti", bild: "bilder/spiel-sortieren.svg", text: "die Sporttasche" },
+    stadt: { name: "Bruno", bild: "bilder/spiel-stadt.svg", text: "der Platzwart" }
+  };
+  function spielFigur(id) {
+    const eigen = ((M.spiel || {}).figuren || {})[id] || {};
+    const std = SPIEL_FIGUREN[id] || { name: masko.name, bild: masko.bild };
+    return { name: eigen.name || std.name, bild: eigen.bild || std.bild, text: eigen.name ? "" : std.text };
+  }
   const GEBAEUDE = [
     ["baum", "🌳", "Baum", 1], ["blumen", "🌷", "Blumen", 1], ["haus", "🏠", "Haus", 2], ["brunnen", "⛲", "Brunnen", 3],
     ["sportladen", "🏪", "Sportladen", 3], ["tennis", "🎾", "Tennisplatz", 4], ["schule", "🏫", "Schule mit Turnhalle", 5], ["spital", "🏥", "Spital", 6],
@@ -437,7 +453,8 @@
     fortschritt.spiele = { flug: { rekord: fortschritt.spiel.rekord || 0, total: fortschritt.spiel.paketeTotal || 0, runden: fortschritt.spiel.fluege || 0 } };
     delete fortschritt.spiel;
   }
-  function figurQuelle() {
+  function figurQuelle(id) {
+    if (id && spielFigur(id).bild) return spielFigur(id).bild;
     if (masko.bild) return masko.bild;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(PLATZHALTER_SVG.trim().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
   }
@@ -455,9 +472,9 @@
         st && st.runden ? `Rekord: ${st.rekord} ${sp.einheit}` :
         stadt && stadt.felder.some(Boolean) ? `${stadt.felder.filter(Boolean).length} Gebäude gebaut` : "Noch nicht gespielt";
       return h("button", { class: "spiel-wahl", type: "button", onclick: () => { fortschritt.letztesSpiel = id; sichern(); spielSitzung(id); } },
-        h("span", { class: "spiel-wahl-icon", "aria-hidden": "true" }, sp.icon),
-        h("span", { class: "spiel-wahl-name" }, sp.name),
-        h("span", { class: "spiel-wahl-art" }, sp.art),
+        h("img", { class: "spiel-wahl-figur", src: spielFigur(id).bild, alt: "" }),
+        h("span", { class: "spiel-wahl-name" }, `${sp.icon} ${sp.name}`),
+        h("span", { class: "spiel-wahl-art" }, `mit ${spielFigur(id).name}${spielFigur(id).text ? ", " + spielFigur(id).text : ""} · ${sp.art}`),
         h("span", { class: "spiel-wahl-text" }, sp.text),
         h("span", { class: "spiel-wahl-info" }, info));
     });
@@ -470,6 +487,7 @@
   }
 
   function spielSitzung(id) {
+    const sb = (text, opt = {}) => sprechblase(text, Object.assign({ eigene: spielFigur(id) }, opt));
     const sp = SPIELE[id];
     const cfg = spielEinstellungen();
     const pool = spielPool();
@@ -490,7 +508,7 @@
         h("div", { class: "row between" },
           h("button", { class: "btn btn-ghost", type: "button", onclick: spielStart }, "← Spiel wählen"),
           h("span", { class: "muted" }, `${sp.icon} ${sp.name}`)),
-        sprechblase(`Wie schwer soll «${sp.name}» sein? Du kannst die Stufe später wieder ändern.`, { klein: true }),
+       sb(`Wie schwer soll «${sp.name}» sein? Du kannst die Stufe später wieder ändern.`, { klein: true }),
         h("div", { class: "spiel-wahl-raster" }, Object.entries(STUFEN).map(([k, v]) => {
           const r = spielStand(`${id}-${k}`);
           return h("button", { class: "spiel-wahl" + (k === stufe ? " zuletzt" : ""), type: "button",
@@ -526,7 +544,7 @@
       const weiter = h("button", { class: "btn btn-primary", type: "button", hidden: true }, "Weiter");
       const pruefen = h("button", { class: "btn btn-primary", type: "button", onclick: () => {
         const r = w.auswerten();
-        if (!r.beantwortet) { blaseBox.replaceChildren(sprechblase("Wähle zuerst eine Antwort.", { klein: true })); return; }
+        if (!r.beantwortet) { blaseBox.replaceChildren(sb("Wähle zuerst eine Antwort.", { klein: true })); return; }
         pruefen.hidden = true;
         w.sperren();
         sitzung.beantwortet++;
@@ -540,7 +558,7 @@
         feedback.replaceChildren(h("div", { class: "feedback " + (r.richtig ? "ok" : "nok") },
           h("strong", {}, r.richtig ? "Richtig! " + belohnung : "Nicht ganz. Diese Frage kommt später nochmals. "), f.erklaerung || ""));
         const bereit = sitzung.energie >= cfg.fragenProRunde;
-        blaseBox.replaceChildren(sprechblase(bereit ? (istStadt ? "Energie voll! Zeit zum Bauen!" : "Energie voll! Bereit zum Spielen?") : (r.richtig ? lob() : trost()), { klein: true, hopp: r.richtig }));
+        blaseBox.replaceChildren(sb(bereit ? (istStadt ? "Energie voll! Zeit zum Bauen!" : "Energie voll! Bereit zum Spielen?") : (r.richtig ? lob() : trost()), { klein: true, hopp: r.richtig }));
         weiter.textContent = bereit ? `${sp.icon} ${istStadt ? "Zur Stadt" : istTurm ? "Zur Verteidigung" : sp.name + " starten"}!` : "Nächste Frage →";
         weiter.onclick = bereit ? (istStadt ? stadt : istTurm ? () => verteidigung() : runde) : frage;
         weiter.hidden = false;
@@ -559,10 +577,10 @@
       sitzung.energie -= cfg.fragenProRunde;
       const buehne = h("div", { class: "spiel-buehne" });
       const hilfe = { flug: "Maus, Finger oder Leertaste gedrückt halten = steigen, loslassen = sinken.",
-        faenger: `${masko.name || "Die Figur"} mit Maus oder Finger führen, oder mit den Pfeiltasten ← → bewegen.`,
+        faenger: `${spielFigur(id).name} mit Maus oder Finger führen, oder mit den Pfeiltasten ← → bewegen.`,
         jagd: stufe === "schwer" ? "Keime antippen oder anklicken." : "Keime antippen oder anklicken. Mit der Tastatur: Ziffern 1–9 für die Felder." }[id];
       zeige(h("div", { class: "stack" }, kopf(`${sp.name} · Stufe ${STUFEN[stufe].name}`), buehne, h("p", { class: "muted spiel-hilfe" }, hilfe)));
-      window.LernSpiel[id](buehne, { sekunden: cfg.sekunden, bild: figurQuelle(), begleiter: begleiterAn ? hundQuelle() : "", stufe }).then(res => {
+      window.LernSpiel[id](buehne, { sekunden: cfg.sekunden, bild: figurQuelle(id), begleiter: begleiterAn ? hundQuelle() : "", stufe }).then(res => {
         if (res.abgebrochen) return;
         sitzung.punkte += res.punkte; sitzung.runden++;
         const st = spielStand(rekordId());
@@ -573,7 +591,7 @@
           res.leben <= 0 ? `Oh nein, keine Leben mehr! Trotzdem ${res.punkte} ${sp.einheit}.` :
           `Geschafft! ${res.punkte} ${sp.einheit}.`;
         zeige(h("div", { class: "stack" },
-          sprechblase(text + " Jetzt wieder Energie sammeln!", { hopp: true }),
+         sb(text + " Jetzt wieder Energie sammeln!", { hopp: true }),
           h("article", { class: "card resultat" },
             h("p", { class: "muted" }, "Diese Runde"),
             h("div", { class: "note-gross" }, `${sp.icon} ${res.punkte}`),
@@ -616,7 +634,7 @@
       }));
       zeige(h("div", { class: "stack" },
         kopf("Sportstadt"),
-        sprechblase(st.felder.every(Boolean) ? "Wow, die Stadt ist voll! Du kannst Gebäude abreissen und neu planen." :
+       sb(st.felder.every(Boolean) ? "Wow, die Stadt ist voll! Du kannst Gebäude abreissen und neu planen." :
           `Du hast ${st.muenzen} ${st.muenzen === 1 ? "Münze" : "Münzen"}. Was bauen wir?`, { klein: true }),
         h("div", { class: "row between" }, h("strong", {}, `🪙 ${st.muenzen} Münzen`), h("span", { class: "muted" }, `Stadtwert: ${wert}`)),
         h("div", { class: "card stadt-karte" }, raster),
@@ -674,7 +692,7 @@
             bereit ? `🌊 Welle ${td.welle} starten` : `🌊 Noch ${n - sitzung.energie} richtige Antwort(en) bis zur Welle`),
           h("button", { class: "btn", type: "button", onclick: () => { gewaehltTyp = null; gewaehlterTurm = null; frage(); } }, "Fragen beantworten (mehr Münzen)"))));
       TD.bau(buehne, td, {
-        bild: figurQuelle(), begleiter: hundQuelle(), typ: () => gewaehltTyp, auswahl: () => gewaehlterTurm,
+        bild: figurQuelle(id), begleiter: hundQuelle(), typ: () => gewaehltTyp, auswahl: () => gewaehlterTurm,
         onKlick: ({ sp: x, ze: y, turm, frei }) => {
           if (turm) {
             gewaehlterTurm = turm; gewaehltTyp = null; verteidigungNeu();
@@ -706,7 +724,7 @@
       zeige(h("div", { class: "stack" },
         kopf(`🌊 Welle ${td.welle} läuft …`), buehne,
         h("div", { class: "row between" }, h("span", { class: "muted" }, "Die Verteidiger greifen automatisch an."), tempoBtn)));
-      TD.welle(buehne, td, { bild: figurQuelle(), begleiter: hundQuelle(), tempo: () => tempo }).then(res => {
+      TD.welle(buehne, td, { bild: figurQuelle(id), begleiter: hundQuelle(), tempo: () => tempo }).then(res => {
         if (res.abgebrochen) return;
         const st = spielStand(rekordId());
         if (res.ueberlebt) {
@@ -717,7 +735,7 @@
           st.rekord = Math.max(st.rekord, geschafft); st.total = Math.max(st.total, geschafft); st.runden++;
           sichern();
           zeige(h("div", { class: "stack" },
-            sprechblase(`${neuerRekord ? "Neuer Rekord! " : ""}Welle ${geschafft} abgewehrt! ` +
+           sb(`${neuerRekord ? "Neuer Rekord! " : ""}Welle ${geschafft} abgewehrt! ` +
               (res.verloren ? `${res.verloren} ${res.verloren === 1 ? "Leben" : "Leben"} verloren. ` : "Kein einziger Angreifer ist durchgekommen! ") +
               `+${bonus} Bonus-Münzen.`, { hopp: true }),
             h("article", { class: "card resultat" },
@@ -734,7 +752,7 @@
           st.rekord = Math.max(st.rekord, geschafft); st.runden++; sichern();
           sitzung.punkte = geschafft;
           zeige(h("div", { class: "stack" },
-            sprechblase(`Oh nein, die Angreifer haben zu viele Tore geschossen! ${geschafft ? `Du hast ${geschafft} ${geschafft === 1 ? "Welle" : "Wellen"} abgewehrt.` : ""}${neuerRekord ? " Das ist ein neuer Rekord!" : ""}`, { hopp: false }),
+           sb(`Oh nein, die Angreifer haben zu viele Tore geschossen! ${geschafft ? `Du hast ${geschafft} ${geschafft === 1 ? "Welle" : "Wellen"} abgewehrt.` : ""}${neuerRekord ? " Das ist ein neuer Rekord!" : ""}`, { hopp: false }),
             h("article", { class: "card resultat" },
               h("p", { class: "muted" }, `Spiel vorbei · Stufe ${STUFEN[stufe].name}`),
               h("div", { class: "note-gross" }, `🥅 ${geschafft}`),
@@ -755,7 +773,7 @@
         h("div", { class: "row between" },
           h("button", { class: "btn btn-ghost", type: "button", onclick: spielStart }, "← Spiel wählen"),
           h("span", { class: "muted" }, `${sp.icon} ${sp.name}`)),
-        sprechblase("Was möchtest du sortieren?", { klein: true }),
+       sb("Was möchtest du sortieren?", { klein: true }),
         h("div", { class: "spiel-wahl-raster" }, saetze.map(x => {
           const anzahl = x.kategorien.reduce((n, k) => n + k.begriffe.length, 0);
           return h("button", { class: "spiel-wahl" + (satz === x ? " zuletzt" : ""), type: "button", onclick: () => { satz = x; stufenWahl(sortierRunde); } },
@@ -784,7 +802,7 @@
             h("strong", {}, `«${f.text}»`), " gehört zu ", h("strong", { class: "sort-richtig" }, f.richtig),
             h("span", { class: "muted" }, f.gewaehlt ? ` (du: ${f.gewaehlt})` : " (zu spät)"))))) : null;
         zeige(h("div", { class: "stack" },
-          sprechblase((neuerRekord ? "Neuer Rekord! " : "") + text, { hopp: quote >= 75 }),
+         sb((neuerRekord ? "Neuer Rekord! " : "") + text, { hopp: quote >= 75 }),
           h("article", { class: "card resultat" },
             h("p", { class: "muted" }, `${satz.titel} · Stufe ${STUFEN[stufe].name}`),
             h("div", { class: "note-gross" }, `${res.punkte} / ${res.max}`),
@@ -802,7 +820,7 @@
       window.LernSpiel.stopp();
       const quote = sitzung.beantwortet ? Math.round(100 * sitzung.richtig / sitzung.beantwortet) : 0;
       zeige(h("div", { class: "stack" },
-        sprechblase(sitzung.beantwortet ? `Gut gespielt! Du hast ${sitzung.richtig} von ${sitzung.beantwortet} Fragen richtig beantwortet (${quote} %).` : "Schade, dass du schon gehst. Bis zum nächsten Mal!", { hopp: true }),
+       sb(sitzung.beantwortet ? `Gut gespielt! Du hast ${sitzung.richtig} von ${sitzung.beantwortet} Fragen richtig beantwortet (${quote} %).` : "Schade, dass du schon gehst. Bis zum nächsten Mal!", { hopp: true }),
         h("article", { class: "card resultat" },
           h("p", { class: "muted" }, `${sp.icon} ${sp.name}`),
           h("div", { class: "note-gross" }, istStadt ? `🪙 ${sitzung.punkte}` : `${sp.icon} ${sitzung.punkte}`),
