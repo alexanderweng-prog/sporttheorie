@@ -37,6 +37,17 @@ Die Bilder liegen in `bilder/spiel-*.svg`. Eigene Figuren: im Material unter `sp
 
 Der Lernfortschritt wird nur im Browser des jeweiligen Geräts gespeichert.
 
+### Aktuell und Repetition
+
+Kapitel sind nach Themen aufgebaut, nicht nach Terminen. Jedes Kapitel gehört zu einem von zwei Bereichen:
+- **aktuell** (Standard): Stoff bis zur nächsten Prüfung. Erscheint als Kachel auf der Startseite.
+- **repetition**: Stoff früherer Prüfungen. Erscheint im aufklappbaren Bereich «🔁 Repetition». Die Schüler/innen wählen
+  pro Kapitel, ob es in «Gemischt üben» und «Lernen & Spielen» mitkommt (Standard: nicht gewählt). Theorie und Üben pro Kapitel gehen immer.
+
+Im Material: `"bereich": "repetition"` beim Kapitel, im Editor unter Theorie → Kapitel → «Bereich».
+Sortieraufgaben mit `"kapitel": "<id>"` folgen der Wahl ihres Kapitels, ohne `kapitel` sind sie immer dabei.
+Der Fortschritt hängt an Fach und Stufe. Neue Kapitel löschen ihn nicht mehr; ein alter Stand wird beim ersten Öffnen übernommen.
+
 ## Herkunft der Inhalte
 
 Die Inhalte wurden automatisch aus der alten Version (Ordner `src/`, siehe Git-Verlauf) umgewandelt:
@@ -116,8 +127,8 @@ titel, fach, stufe
 maskottchen: name, bild, begruessung, lob[], trost[]
 begleiter:  name, bild, zeigen          (optional; Hund neben dem Maskottchen, ohne Bild wird ein gezeichneter Hund verwendet)
 spiel:      fragenProRunde, sekunden, spiele[]   (optional; Standard 3, 30, alle Spiele)
-sortieren[]: { titel, kategorien: [{ name, begriffe: [...] }] }   (optional; 2 bis 4 Kisten, mind. 4 Begriffe)
-kapitel[]:  id, titel, icon, karten[]: { titel, text, merksatz }, links[]: { titel, url, quelle, art } (optional)
+sortieren[]: { titel, kapitel (optional), kategorien: [{ name, begriffe: [...] }] }   (optional; 2 bis 4 Kisten, mind. 4 Begriffe)
+kapitel[]:  id, titel, icon, bereich (aktuell|repetition, optional), karten[]: { titel, text, merksatz }, links[]: { titel, url, quelle, art } (optional)
 uebungen[]: { kapitel: <id>, typ, frage, ... , erklaerung }
 probetest:  titel, minuten, hinweis, notenschluessel[], fragen[]
 ```

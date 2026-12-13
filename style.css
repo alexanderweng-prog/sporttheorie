@@ -405,3 +405,9 @@ dialog::backdrop { background: rgba(10, 15, 30, .5); }
 
 /* Eigene Figur pro Spiel in der Spielauswahl */
 .spiel-wahl-figur { width: 64px; height: 64px; object-fit: contain; }
+
+/* Repetition: Kapitel früherer Prüfungen */
+.repetition > summary { cursor: pointer; list-style: revert; padding: 4px 0; }
+.repetition .grid { margin-top: 12px; }
+.rep-wahl { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: .95em; cursor: pointer; }
+.rep-wahl input { width: 20px; height: 20px; }
