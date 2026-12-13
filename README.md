@@ -86,9 +86,10 @@ Er hält Schülerinnen und Schüler aus dem Lehrerbereich fern, ist aber kein Ho
 
 ## Online-Version und neues Material verteilen
 
-Die veröffentlichte Version wird automatisch aus dem Branch `main` erstellt (Vercel).
+Die veröffentlichte Version wird automatisch aus dem Branch `main` erstellt (GitHub Pages):
+https://alexanderweng-prog.github.io/sporttheorie/
 Neues Material für alle: im Editor «thema.js herunterladen», dann auf GitHub im Branch `main` im Ordner `inhalt`
-über «Add file → Upload files» hochladen und bestätigen. Nach etwa einer Minute ist die Seite aktualisiert,
+über «Add file → Upload files» hochladen und bestätigen. Nach ein bis zwei Minuten ist die Seite aktualisiert,
 die Schülerinnen und Schüler laden die Seite neu.
 
 ## Material austauschen
